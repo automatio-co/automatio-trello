@@ -90,6 +90,8 @@ export function fakeAutomatio() {
     const event = (result) =>
       route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: `event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id, result })}\n\n` });
     const say = (body, isError) => event({ content: [{ type: 'text', text: JSON.stringify(body) }], ...(isError ? { isError } : {}) });
+    // The real server knows no tool list for a connection without a single tool.
+    if (method === 'tools/list' && !state.tools.length) return route.fulfill(json(200, { jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' } }));
     if (method === 'tools/list') return event({ tools: state.tools.map((name) => ({ name })) });
     state.calls.push(params);
     const special = state.behave[params.name]?.shift?.();

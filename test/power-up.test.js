@@ -51,20 +51,22 @@ test('from the button to the result, with a real sign-in', async () => {
   await w.close();
 });
 
-test('a connection without the task box is told what to tick', async () => {
-  const automatio = fakeAutomatio();
-  automatio.tools = ['web_search'];
-  const w = await world({ automatio });
-  await w.page.evaluate(() => window.press());
-  const { connect } = await w.connect();
-  await connect.getByText('tick "Use a cloud browser" before you press Allow').waitFor();
-  automatio.tools.push('browse_web', 'get_browse_job');
-  const again = w.context.waitForEvent('page');
-  await connect.getByRole('button', { name: 'Sign in to Automatio' }).click();
-  await (await again).locator('#allow').click();
-  await w.frame('popup').getByLabel('What should Automatio do?').waitFor();
-  await w.close();
-});
+for (const tools of [['web_search'], []]) {
+  test(`a connection with ${tools.length ? 'other boxes' : 'no box'} ticked is told what to tick`, async () => {
+    const automatio = fakeAutomatio();
+    automatio.tools = tools;
+    const w = await world({ automatio });
+    await w.page.evaluate(() => window.press());
+    const { connect } = await w.connect();
+    await connect.getByText('tick "Use a cloud browser" before you press Allow').waitFor();
+    automatio.tools.push('browse_web', 'get_browse_job');
+    const again = w.context.waitForEvent('page');
+    await connect.getByRole('button', { name: 'Sign in to Automatio' }).click();
+    await (await again).locator('#allow').click();
+    await w.frame('popup').getByLabel('What should Automatio do?').waitFor();
+    await w.close();
+  });
+}
 
 test('a refused permission is said, and nothing is connected', async () => {
   const automatio = fakeAutomatio();

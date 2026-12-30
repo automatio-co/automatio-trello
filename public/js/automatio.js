@@ -20,10 +20,10 @@ const TASK_TOOLS = [
 
 /** Automatio refused, in its own words. */
 export class Refused extends Error {
-  constructor(message, { status, url, retryAfter } = {}) {
+  constructor(message, { status, url, retryAfter, code } = {}) {
     super(message);
     this.name = 'Refused';
-    Object.assign(this, { status, url, retryAfter });
+    Object.assign(this, { status, url, retryAfter, code });
   }
 }
 
@@ -77,7 +77,7 @@ async function rpc(token, method, params, timeoutMs) {
     });
   }
   if (!body) throw new ConnectionLost();
-  if (body.error) throw new Refused(body.error.message || 'Automatio refused this request.');
+  if (body.error) throw new Refused(body.error.message || 'Automatio refused this request.', { code: body.error.code });
   return body.result;
 }
 
@@ -99,7 +99,14 @@ async function call(t, method, params, timeoutMs) {
 
 /** The task tool this connection may use, or null when no box for one was ticked. */
 export async function findTaskTool(access) {
-  const { tools } = await rpc(access, 'tools/list', {}, START_TIMEOUT_MS);
+  let tools;
+  try {
+    ({ tools } = await rpc(access, 'tools/list', {}, START_TIMEOUT_MS));
+  } catch (error) {
+    // Automatio's answer to a connection that may use no tool at all.
+    if (error.code === -32601) return null;
+    throw error;
+  }
   const names = new Set(tools.map((tool) => tool.name));
   return TASK_TOOLS.find((tool) => names.has(tool.start))?.start ?? null;
 }

@@ -216,8 +216,7 @@ test('"Ask for more" continues the same task', async () => {
 });
 
 test('"Add as comment" asks Trello for permission once and posts the result', async () => {
-  const config = (await readFile(new URL('../public/js/config.js', import.meta.url), 'utf8')).replace("TRELLO_CLIENT_ID = ''", "TRELLO_CLIENT_ID = 'made-up-client'");
-  const w = await world({ files: { '/js/config.js': config } });
+  const w = await world();
   await giveCard(w);
   // A permission given earlier, as Trello's library stores it.
   await w.page.evaluate(() => {
@@ -234,7 +233,10 @@ test('"Add as comment" asks Trello for permission once and posts the result', as
 });
 
 test('without a Trello client there is no comment button', async () => {
-  const w = await world();
+  const config = await readFile(new URL('../public/js/config.js', import.meta.url), 'utf8');
+  const without = config.replace(/(TRELLO_CLIENT_ID = )'.+'/, "$1''");
+  assert.notEqual(without, config);
+  const w = await world({ files: { '/js/config.js': without } });
   await giveCard(w);
   await w.page.evaluate(() => window.section());
   await w.frame('section').getByRole('button', { name: 'Copy' }).waitFor();

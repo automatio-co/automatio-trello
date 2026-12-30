@@ -1,0 +1,11 @@
+{
+  "client_id": "https://automatio-co.github.io/automatio-trello/client.json",
+  "client_name": "Automatio for Trello",
+  "client_uri": "https://automatio.ai",
+  "logo_uri": "https://automatio-co.github.io/automatio-trello/img/automatio.svg",
+  "redirect_uris": ["https://automatio-co.github.io/automatio-trello/callback.html"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "scope": "mcp:tools"
+}

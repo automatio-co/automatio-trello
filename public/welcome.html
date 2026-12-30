@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://p.trellocdn.com; style-src 'self' 'unsafe-inline' https://p.trellocdn.com; font-src 'self' https://p.trellocdn.com https://ds-cdn.prod-east.frontend.public.atl-paas.net; img-src 'self' data:; connect-src 'self' https://automatio.ai https://api.trello.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Automatio for Trello</title>
+    <link rel="icon" href="./img/automatio.svg">
+    <link rel="stylesheet" href="https://p.trellocdn.com/power-up.min.css">
+    <link rel="stylesheet" href="./css/app.css">
+    <script src="https://p.trellocdn.com/power-up.min.js"></script>
+    <script type="module" src="./js/welcome.js"></script>
+  </head>
+  <body>
+    <main class="welcome">
+      <img src="./img/automatio.svg" alt="" width="48" height="48">
+      <h1>Hand a card to Automatio</h1>
+      <ol>
+        <li>Open a card and press <strong>Give this to Automatio</strong>. The title and the description become the task, and you can change it first.</li>
+        <li>An AI agent works on it in a browser in the cloud. It can take from a minute to several minutes. You can close the card meanwhile.</li>
+        <li>The status and the result show on the card.</li>
+      </ol>
+      <p>You need your own Automatio account. It is free to start: 1,000 credits, no card. Each task uses credits of the person who starts it. Paid plans start at $18 a month.</p>
+      <p>The text of a card goes to Automatio only when you press Start.</p>
+      <p id="app"></p>
+      <p class="quiet"><a href="https://automatio.ai/pricing" target="_blank" rel="noopener">Pricing</a> · <a href="https://automatio.ai/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="mailto:support@automatio.ai">support@automatio.ai</a></p>
+    </main>
+  </body>
+</html>

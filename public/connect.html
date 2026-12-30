@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://p.trellocdn.com; style-src 'self' 'unsafe-inline' https://p.trellocdn.com; font-src 'self' https://p.trellocdn.com https://ds-cdn.prod-east.frontend.public.atl-paas.net; img-src 'self' data:; connect-src 'self' https://automatio.ai https://api.trello.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Connect Automatio</title>
+    <link rel="icon" href="./img/automatio.svg">
+    <link rel="stylesheet" href="./css/window.css">
+    <script type="module" src="./js/connect.js"></script>
+  </head>
+  <body>
+    <main>
+      <img src="./img/automatio.svg" alt="" width="56" height="56">
+      <h1>Connect Automatio to Trello</h1>
+      <ol>
+        <li>Sign in to Automatio, or make an account. It is free to start and needs no card.</li>
+        <li>On the page that asks for your permission, tick <strong>Use a cloud browser</strong>. Automatio works on your cards in it, signed out, without your files or email.</li>
+        <li>Choose how many credits a day this may spend, and press Allow.</li>
+      </ol>
+      <button id="go" type="button" disabled>Sign in to Automatio</button>
+      <p id="status" role="status"></p>
+    </main>
+  </body>
+</html>

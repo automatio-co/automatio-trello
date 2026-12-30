@@ -1,0 +1,15 @@
+{
+  "name": "automatio-trello",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automatio for Trello: hand a card to an AI agent and get the result back on the card",
+  "license": "MIT",
+  "author": "Automatio <support@automatio.ai>",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/power-up.test.js"
+  },
+  "devDependencies": {
+    "playwright-core": "1.57.0"
+  }
+}

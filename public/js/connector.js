@@ -5,7 +5,6 @@ import { getTask, isMine, setTask } from './task-store.js';
 
 const icon = (name) => new URL(`../img/${name}.svg`, import.meta.url).href;
 const GRAY = icon('icon-gray');
-const BUTTON_ICON = { dark: icon('icon-light'), light: GRAY };
 const REFRESH_SECONDS = 30;
 
 const BADGES = {
@@ -58,7 +57,7 @@ const openTask = (t) => t.popup({ title: 'Give this to Automatio', url: './task.
 const openSettings = (t) => t.popup({ title: 'Automatio', url: './settings.html', height: 200 });
 
 TrelloPowerUp.initialize({
-  'card-buttons': () => [{ icon: BUTTON_ICON, text: 'Give this to Automatio', callback: openTask, condition: 'edit' }],
+  'card-buttons': () => [{ icon: GRAY, text: 'Give this to Automatio', callback: openTask, condition: 'edit' }],
   'card-back-section': async (t) =>
     (await getTask(t))
       ? {

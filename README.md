@@ -6,6 +6,8 @@ Automatio is one AI agent for automation, coding and research, in one chat. You 
 
 You need an Automatio account. It is free to start: 1,000 credits, no card. Paid plans start at $18 a month, see https://automatio.ai/pricing.
 
+![The result on the card](https://automatio-co.github.io/automatio-trello/listing/2-result.png)
+
 ## What it adds to a board
 
 - **A card button, "Give this to Automatio".** It opens the task for a last edit, then starts it.

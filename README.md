@@ -17,7 +17,7 @@ You need an Automatio account. It is free to start: 1,000 credits, no card. Paid
 
 ## How it works
 
-`public/` holds static pages and nothing else. There is no build step and no server of its own. The pages talk to `https://automatio.ai` from the member's browser.
+`public/` holds static pages and nothing else. There is no build step and no server of its own. The pages talk to `https://api.automatio.ai` from the member's browser; the member signs in on `https://automatio.ai`.
 
 - Sign-in is OAuth 2.1 with PKCE. `public/client.json` is the client metadata document, and its address is the client id. Nobody copies a key.
 - The tokens are kept with Trello's `t.storeSecret`: encrypted, in this member's browser, never on the board.

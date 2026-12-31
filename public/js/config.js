@@ -1,5 +1,10 @@
-/** The Automatio site: sign-in, and the endpoint the tasks run on. */
+/** The Automatio site, for the person: sign-in and links. No card words are sent here. */
 export const AUTOMATIO = 'https://automatio.ai';
+/**
+ * Every request of these pages: tokens and tasks. This address goes straight to
+ * our servers and meets Atlassian's server rules (P-384 certificate, no TLS 1.0 or 1.1).
+ */
+export const AUTOMATIO_API = 'https://api.automatio.ai';
 
 /**
  * The client ID of this Power-Up's own OAuth 2.0 client in Trello

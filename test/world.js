@@ -28,6 +28,7 @@ export function fakeAutomatio() {
     refresh: new Set(),
     revoked: [],
     calls: [],
+    wrongAddress: [],
     tools: ['web_search', 'browse_web', 'get_browse_job'],
     readsUntilDone: 1,
     result: '## Found\n\n- **One** thing on [a page](https://example.com/a)\n- <img src=x onerror=alert(1)>',
@@ -45,6 +46,11 @@ export function fakeAutomatio() {
   state.handle = async (route) => {
     const request = route.request();
     const url = new URL(request.url());
+    // The site has the sign-in page, the API's own address has the rest, and neither has both.
+    if ((url.pathname === '/oauth/authorize') !== (url.hostname === 'automatio.ai')) {
+      state.wrongAddress.push(url.origin + url.pathname);
+      return route.fulfill(json(404, { error: 'Not found.' }));
+    }
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     if (url.pathname === '/oauth/authorize') {
       const query = Object.fromEntries(url.searchParams);
@@ -90,8 +96,6 @@ export function fakeAutomatio() {
     const event = (result) =>
       route.fulfill({ status: 200, headers: { ...cors, 'content-type': 'text/event-stream' }, body: `event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id, result })}\n\n` });
     const say = (body, isError) => event({ content: [{ type: 'text', text: JSON.stringify(body) }], ...(isError ? { isError } : {}) });
-    // The real server knows no tool list for a connection without a single tool.
-    if (method === 'tools/list' && !state.tools.length) return route.fulfill(json(200, { jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' } }));
     if (method === 'tools/list') return event({ tools: state.tools.map((name) => ({ name })) });
     state.calls.push(params);
     const special = state.behave[params.name]?.shift?.();
@@ -227,6 +231,7 @@ export async function world({ automatio = fakeAutomatio(), card = { name: 'Find 
     await route.fulfill({ status: 200, headers: { ...HEADERS, 'content-type': TYPES[extname(pathname)] }, body });
   });
   await context.route('https://automatio.ai/**', automatio.handle);
+  await context.route('https://api.automatio.ai/**', automatio.handle);
   await context.route('https://api.trello.com/**', async (route) => {
     if (route.request().method() === 'POST') comments.push({ url: route.request().url(), body: route.request().postDataJSON(), auth: await route.request().headerValue('authorization') });
     await route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' , 'content-type': 'application/json'}, body: '{}' });
@@ -249,6 +254,9 @@ export async function world({ automatio = fakeAutomatio(), card = { name: 'Find 
       await consent.locator('#allow').click();
       return { connect, consent, opener };
     },
-    close: () => context.close(),
+    async close() {
+      await context.close();
+      if (automatio.wrongAddress.length) throw new Error(`Asked at the wrong address: ${automatio.wrongAddress}`);
+    },
   };
 }

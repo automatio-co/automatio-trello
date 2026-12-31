@@ -5,10 +5,10 @@
  * The tokens live in Trello's own secret storage (t.storeSecret): encrypted in
  * this browser with a key only this member can read, never on the board.
  */
-import { AUTOMATIO } from './config.js';
+import { AUTOMATIO, AUTOMATIO_API } from './config.js';
 
 const SECRET = 'automatio';
-const RESOURCE = `${AUTOMATIO}/api/v1/mcp`;
+const RESOURCE = `${AUTOMATIO_API}/api/v1/mcp`;
 
 export const CLIENT_ID = new URL('../client.json', import.meta.url).href;
 export const REDIRECT_URI = new URL('../callback.html', import.meta.url).href;
@@ -43,7 +43,7 @@ export async function saveConnection(t, connection) {
 }
 
 async function tokenRequest(fields) {
-  const response = await fetch(`${AUTOMATIO}/api/oauth/token`, {
+  const response = await fetch(`${AUTOMATIO_API}/api/oauth/token`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ client_id: CLIENT_ID, ...fields }),
@@ -92,7 +92,7 @@ export async function disconnect(t) {
   const connection = await loadConnection(t);
   await t.clearSecret(SECRET);
   if (connection) {
-    await fetch(`${AUTOMATIO}/api/oauth/revoke`, {
+    await fetch(`${AUTOMATIO_API}/api/oauth/revoke`, {
       method: 'POST',
       keepalive: true,
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },

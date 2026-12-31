@@ -4,7 +4,7 @@
  * a task, read a task.
  */
 import { NotConnected, accessToken } from './auth.js';
-import { AUTOMATIO } from './config.js';
+import { AUTOMATIO_API } from './config.js';
 
 const START_TIMEOUT_MS = 45_000;
 /** Reading a task waits on the server for up to 40 seconds. */
@@ -20,10 +20,10 @@ const TASK_TOOLS = [
 
 /** Automatio refused, in its own words. */
 export class Refused extends Error {
-  constructor(message, { status, url, retryAfter, code } = {}) {
+  constructor(message, { status, url, retryAfter } = {}) {
     super(message);
     this.name = 'Refused';
-    Object.assign(this, { status, url, retryAfter, code });
+    Object.assign(this, { status, url, retryAfter });
   }
 }
 
@@ -51,7 +51,7 @@ async function rpc(token, method, params, timeoutMs) {
   let response;
   let text;
   try {
-    response = await fetch(`${AUTOMATIO}/api/v1/mcp`, {
+    response = await fetch(`${AUTOMATIO_API}/api/v1/mcp`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${token}`,
@@ -77,7 +77,7 @@ async function rpc(token, method, params, timeoutMs) {
     });
   }
   if (!body) throw new ConnectionLost();
-  if (body.error) throw new Refused(body.error.message || 'Automatio refused this request.', { code: body.error.code });
+  if (body.error) throw new Refused(body.error.message || 'Automatio refused this request.');
   return body.result;
 }
 
@@ -99,14 +99,7 @@ async function call(t, method, params, timeoutMs) {
 
 /** The task tool this connection may use, or null when no box for one was ticked. */
 export async function findTaskTool(access) {
-  let tools;
-  try {
-    ({ tools } = await rpc(access, 'tools/list', {}, START_TIMEOUT_MS));
-  } catch (error) {
-    // Automatio's answer to a connection that may use no tool at all.
-    if (error.code === -32601) return null;
-    throw error;
-  }
+  const { tools } = await rpc(access, 'tools/list', {}, START_TIMEOUT_MS);
   const names = new Set(tools.map((tool) => tool.name));
   return TASK_TOOLS.find((tool) => names.has(tool.start))?.start ?? null;
 }

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { after, test } from 'node:test';
+import { withoutMentions } from '../public/js/comment.js';
 import { HOST, closeBrowser, fakeAutomatio, world } from './world.js';
 
 after(closeBrowser);
@@ -224,14 +225,24 @@ test('"Add as comment" asks Trello for permission once and posts the result', as
   await w.page.evaluate(() => {
     window.store.private.organization = { oauth2: { accessToken: 'madeUpTrelloToken', expireTime: Date.now() + 1e6 } };
   });
+  w.automatio.result += ' Ask @card.';
   await w.page.evaluate(() => window.section());
   await w.frame('section').getByRole('button', { name: 'Add as comment' }).click();
   await w.frame('section').getByText('Added as a comment.').waitFor();
   assert.equal(w.comments.length, 1);
-  assert.equal(w.comments[0].body.text, w.automatio.result);
+  assert.equal(w.comments[0].body.text, w.automatio.result.replace('@', '@\u2060'));
   assert.match(w.comments[0].url, /\/1\/cards\/5f0000000000000000000002\/actions\/comments$/);
   assert.deepEqual(w.problems, []);
   await w.close();
+});
+
+test('an answer that names people or the card notifies nobody', () => {
+  const quiet = (text) => withoutMentions(text).replaceAll('\u2060', '~');
+  assert.equal(quiet('@card, ask @anna (@board) or x/@Card, @types/node'), '@~card, ask @~anna (@~board) or x/@~Card, @~types/node');
+  assert.equal(quiet('``` @card and \\`@card\\`'), '``` @~card and \\`@~card\\`');
+  for (const same of ['a@example.com', '`npm i @types/node`', '``a ` @card``', '```\n@media print\n```', 'https://example.com/@card/x', '[t](https://example.com/?q=@card)', 'at @ noon']) {
+    assert.equal(withoutMentions(same), same);
+  }
 });
 
 test('without a Trello client there is no comment button', async () => {

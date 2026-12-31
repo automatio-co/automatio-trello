@@ -11,6 +11,14 @@ async function trelloToken(t, renew) {
   return client.getAccessToken();
 }
 
+/**
+ * An answer can hold "@card" or "@somebody", and Trello would notify people.
+ * An invisible joiner after the @ keeps the words and stops that. Trello reads
+ * no names inside code and addresses, so those stay as they are.
+ */
+const QUIET = /\\[`\\]|^ {0,3}```[^`\n]*\n[\s\S]*?(?:^ {0,3}```|$(?![\s\S]))|(`+)(?!`)[^\n]*?(?<!`)\1(?!`)|`+|https?:\/\/[^\s<>()[\]]+|(?<!\w)@(?=\w)/gm;
+export const withoutMentions = (text) => text.replace(QUIET, (part) => (part === '@' ? '@\u2060' : part));
+
 const post = (token, card, text) =>
   fetch(`https://api.trello.com/1/cards/${card}/actions/comments`, {
     method: 'POST',
@@ -20,7 +28,8 @@ const post = (token, card, text) =>
 
 export async function addComment(t, result) {
   const { card } = t.getContext();
-  const text = result.length > MAX_COMMENT_CHARS ? `${result.slice(0, MAX_COMMENT_CHARS)}\n\n[cut: the full text is in Automatio]` : result;
+  const quiet = withoutMentions(result);
+  const text = quiet.length > MAX_COMMENT_CHARS ? `${quiet.slice(0, MAX_COMMENT_CHARS)}\n\n[cut: the full text is in Automatio]` : quiet;
   let response = await post(await trelloToken(t), card, text);
   // The permission is given for one Workspace: this board can be in another.
   if (response.status === 401 || response.status === 403) response = await post(await trelloToken(t, true), card, text);
